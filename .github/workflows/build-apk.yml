@@ -1,4 +1,3 @@
-
 name: DEVINE FON ROULETTE PRO APK Build
 
 on:
@@ -12,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -26,14 +25,39 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Extract v19 Android source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 2 -type f -name 'DEVINE_FON_ROULETTE_PRO_ANDROID_SOURCE_v19_LAST_10_INPUTS*.zip' -print -quit)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: v19 source ZIP not found in repository root."
+            echo "Upload DEVINE_FON_ROULETTE_PRO_ANDROID_SOURCE_v19_LAST_10_INPUTS.zip to the repository root."
+            exit 1
+          fi
+          mkdir -p extracted_source
+          unzip -q "$ZIP_FILE" -d extracted_source
+          SETTINGS_FILE="$(find extracted_source -type f -name 'settings.gradle.kts' -print -quit)"
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: settings.gradle.kts was not found inside the ZIP."
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
+          if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "ERROR: app/build.gradle.kts is missing from $PROJECT_DIR"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project found at: $PROJECT_DIR"
+
       - name: Build Android APK
-        run: gradle --no-daemon clean assembleDebug
+        run: gradle -p "$PROJECT_DIR" --no-daemon clean assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DEVINE-FON-ROULETTE-PRO-v19-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
           
