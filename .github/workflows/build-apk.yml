@@ -41,7 +41,7 @@ jobs:
       - name: Extract Android source ZIP
         run: |
           mkdir extracted
-          unzip -q DEVINE_FON_ROULETTE_PRO_ANDROID_SOURCE_v3_LOGO_CENTERED.zip -d extracted
+          unzip -q DEVINE_FON_ROULETTE_PRO_ANDROID_SOURCE_v4_FIX_IMAGE_IMPORT.zip -d extracted
           ls -la extracted/DEVINE_FON_ROULETTE_PRO_ANDROID_v2
 
       - name: Build Debug APK
